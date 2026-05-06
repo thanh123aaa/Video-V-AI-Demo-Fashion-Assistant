@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Demo Fashion Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #0084ff;
+			--primary-dark: #0073e6;
+			--bg-chat: #f0f2f5;
+			--bg-card: #ffffff;
+			--text-main: #1c1e21;
+			--text-secondary: #65676b;
+			--bubble-user: #0084ff;
+			--bubble-assistant: #e4e6eb;
+			--bubble-user-text: #ffffff;
+			--bubble-assistant-text: #050505;
+		}
+
+		* {
+			box-sizing: border-box;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+		}
+
+		body {
+			margin: 0;
+			height: 100vh;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			background-color: #f0f2f5;
+		}
+
+		main {
+			width: 100%;
+			max-width: 500px;
+			height: 100vh;
+			max-height: 800px;
+			display: flex;
+			flex-direction: column;
+			background: var(--bg-card);
+			box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.1), 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+			overflow: hidden;
+            position: relative;
+		}
+
+        @media (min-width: 501px) {
+            main {
+                border-radius: 12px;
+                height: calc(100vh - 40px);
+            }
+        }
+
+		header {
+			padding: 12px 16px;
+			display: flex;
+			align-items: center;
+			border-bottom: 1px solid rgba(0,0,0,0.1);
+			background: #fff;
+            z-index: 10;
+		}
+
+        .header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0084ff, #00c6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+            position: relative;
+        }
+
+        .online-status {
+            width: 12px;
+            height: 12px;
+            background: #31a24c;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+		.header-info {
+            flex: 1;
+        }
+
+        .header-info h1 {
+			margin: 0;
+			font-size: 16px;
+			font-weight: 700;
+            color: var(--text-main);
+		}
+
+        .header-info p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+		#messages {
+			flex: 1;
+			padding: 16px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+            background: #fff;
+            scrollbar-width: thin;
+            scrollbar-color: #bcc0c4 transparent;
+		}
+
+        #messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        #messages::-webkit-scrollbar-thumb {
+            background-color: #bcc0c4;
+            border-radius: 10px;
+        }
+
+		.message {
+			max-width: 75%;
+			padding: 8px 12px;
+			border-radius: 18px;
+			font-size: 15px;
+			line-height: 1.4;
+			position: relative;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+		}
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+		.user {
+			align-self: flex-end;
+			background: var(--bubble-user);
+			color: var(--bubble-user-text);
+            border-bottom-right-radius: 4px;
+		}
+
+		.assistant {
+			align-self: flex-start;
+			background: var(--bubble-assistant);
+			color: var(--bubble-assistant-text);
+            border-bottom-left-radius: 4px;
+		}
+
+        .typing {
+            font-style: italic;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+		form {
+			padding: 12px 16px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			background: #fff;
+            border-top: 1px solid rgba(0,0,0,0.05);
+		}
+
+		.input-wrapper {
+            flex: 1;
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+		input {
+			flex: 1;
+			border: none;
+			background: transparent;
+			padding: 4px 0;
+			font-size: 15px;
+            outline: none;
+            color: var(--text-main);
+		}
+
+		button {
+			background: transparent;
+			border: none;
+			color: var(--primary);
+			cursor: pointer;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+            padding: 4px;
+            transition: transform 0.1s ease;
+		}
+
+        button:active {
+            transform: scale(0.9);
+        }
+
+		button:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+        .send-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Messenger dots animation */
+        .dots {
+            display: flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #90949c;
+            border-radius: 50%;
+            animation: dotWave 1.3s infinite linear;
+        }
+        .dot:nth-child(2) { animation-delay: -1.1s; }
+        .dot:nth-child(3) { animation-delay: -0.9s; }
+
+        @keyframes dotWave {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+	</style>
+</head>
+<body>
+	<main>
+		<header>
+            <div class="header-avatar">
+                DF
+                <div class="online-status"></div>
+            </div>
+			<div class="header-info">
+                <h1>Demo Fashion Assistant</h1>
+                <p>Đang hoạt động</p>
+            </div>
+		</header>
+		<section id="messages">
+            <div class="message assistant">Chào bạn! Tôi là trợ lý ảo của Demo Fashion. Tôi có thể giúp bạn tìm kiếm quần áo, tư vấn size hoặc phối đồ. Bạn đang quan tâm đến sản phẩm nào ạ?</div>
+        </section>
+		<form id="chat-form">
+            <div class="input-wrapper">
+			    <input id="message" name="message" autocomplete="off" placeholder="Nhắn tin..." required>
+            </div>
+			<button type="submit" id="send-btn">
+                <svg class="send-icon" viewBox="0 0 24 24">
+                    <path d="M1.101,21.757L23.8,12.028L1.101,2.3l0.011,7.912l13.623,1.816L1.112,13.845 L1.101,21.757z"></path>
+                </svg>
+            </button>
+		</form>
+	</main>
+
+	<script>
+		const form = document.querySelector("#chat-form");
+		const input = document.querySelector("#message");
+		const button = document.querySelector("#send-btn");
+		const messagesContainer = document.querySelector("#messages");
+
+		function addMessage(role, content, isHTML = false) {
+			const item = document.createElement("div");
+			item.className = `message ${role}`;
+            if (isHTML) {
+                item.innerHTML = content;
+            } else {
+			    item.textContent = content;
+            }
+			messagesContainer.appendChild(item);
+			messagesContainer.scrollTop = messagesContainer.scrollHeight;
+			return item;
+		}
+
+        function addTypingIndicator() {
+            const item = document.createElement("div");
+            item.className = "message assistant typing-indicator";
+            item.innerHTML = '<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+            messagesContainer.appendChild(item);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return item;
+        }
+
+		form.addEventListener("submit", async (event) => {
+			event.preventDefault();
+
+			const message = input.value.trim();
+			if (!message) return;
+
+			addMessage("user", message);
+			input.value = "";
+			button.disabled = true;
+			
+            const typingIndicator = addTypingIndicator();
+
+			try {
+				const response = await fetch("/chat-message", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ message })
+				});
+
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+				const data = await response.json();
+                typingIndicator.remove();
+				addMessage("assistant", data.content || "Xin lỗi, tôi không tìm thấy nội dung phản hồi.");
+			} catch (error) {
+                typingIndicator.remove();
+				addMessage("assistant", "Hệ thống đang bận, bạn vui lòng thử lại sau nhé! (Kiểm tra API Key)");
+			} finally {
+				button.disabled = false;
+				input.focus();
+			}
+		});
+	</script>
+</body>
+</html>
